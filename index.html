@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>John D'Angelo | Portfolio</title>
+  <style>
+    :root {
+      --navy: #073763;
+      --navy-dark: #042442;
+      --navy-mid: #0c4a82;
+      --navy-soft: #eef4fa;
+      --white: #ffffff;
+      --gray-bg: #f4f6f8;
+      --gray-border: #d8e1ea;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--gray-bg);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Hidden Creator Toolbar (only visible when Creator Mode is active) */
+    .creator-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background-color: var(--navy-dark);
+      color: var(--white);
+      padding: 10px 20px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    body.creator-mode .creator-bar {
+      display: flex;
+    }
+
+    .creator-status {
+      font-size: 0.84rem;
+      color: #dbeafe;
+    }
+
+    .creator-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .creator-select {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: var(--navy);
+      color: var(--white);
+      cursor: pointer;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-white {
+      background-color: var(--white);
+      color: var(--navy);
+    }
+
+    .btn-ghost {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-blue {
+      background-color: #1d4ed8;
+      color: var(--white);
+    }
+
+    body.creator-mode [data-editable="true"] {
+      outline: 2px dashed #38bdf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+      background-color: rgba(56, 189, 248, 0.08);
+      cursor: text;
+    }
+
+    .card-upload-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--gray-border);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    body.creator-mode .card-upload-panel {
+      display: flex;
+    }
+
+    .creator-inline-add {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    body.creator-mode .creator-inline-add {
+      display: flex;
+    }
+
+    .creator-inline-add input,
+    .creator-inline-add select {
+      border: 1px solid var(--gray-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      background-color: var(--white);
+      color: var(--text-main);
+    }
+
+    /* Split Hero Header */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 76vh;
+    }
+
+    .hero-left {
+      background-color: var(--navy);
+      color: var(--white);
+      padding: 48px 6vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      width: fit-content;
+      background-color: var(--white);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border-radius: 6px;
+    }
+
+    .hero-name {
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .hero-role {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #bfdbfe;
+    }
+
+    .hero-right {
+      background-color: var(--navy-soft);
+      border-bottom: 1px solid var(--gray-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+
+    .hero-right img {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 4px solid var(--white);
+      background-color: var(--white);
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+
+    .section-block {
+      margin-top: 56px;
+    }
+
+    .section-block:first-child {
+      margin-top: 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .accent-tag {
+      color: var(--navy-mid);
+      font-weight: 800;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    /* About & Pitch */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .about-copy p + p {
+      margin-top: 12px;
+      color: var(--text-main);
+    }
+
+    .pitch-card {
+      background-color: var(--white);
+      border: 1px solid var(--gray-border);
+      border-left: 6px solid var(--navy);
+      border-radius: 10px;
+      padding: 26px;
+    }
+
+    .pitch-card h3 {
+      color: var(--navy);
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+
+    .pitch-card p {
+      color: var(--text-muted);
+    }
+
+    /* Services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .service-card {
+      background-color: var(--white);
+      border: 1px solid var(--gray-border);
+      border-top: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .service-card h3 {
+      color: var(--navy);
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .service-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Galleries */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 18px;
+    }
+
+    .media-card {
+      background-color: var(--white);
+      border: 1px solid var(--gray-border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-frame {
+      aspect-ratio: 9 / 16;
+      background-color: var(--navy-dark);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-size: 0.84rem;
+    }
+
+    .media-frame video,
+    .media-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: cover;
+    }
+
+    .media-body {
+      padding: 14px;
+    }
+
+    .media-title {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.95rem;
+    }
+
+    .media-note {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      margin-top: 4px;
+    }
+
+    /* Tools Stack with Logo Badges & Per-Tool Replacement */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .tool-box {
+      background-color: var(--white);
+      border: 1px solid var(--gray-border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .tool-box h3 {
+      color: var(--navy);
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--navy-soft);
+      color: var(--navy);
+      border: 1px solid var(--gray-border);
+      padding: 6px 12px 6px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .tool-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--navy);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .tool-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: var(--white);
+    }
+
+    .replace-logo-btn {
+      display: none;
+      border: 1px solid var(--navy);
+      background-color: var(--white);
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.creator-mode .replace-logo-btn {
+      display: inline-block;
+    }
+
+    /* Experience Highlights */
+    .exp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .exp-card {
+      background-color: var(--white);
+      border: 1px solid var(--gray-border);
+      border-left: 5px solid var(--navy);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .exp-title {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 1rem;
+    }
+
+    .exp-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 4px 0 8px;
+      font-weight: 600;
+    }
+
+    .exp-desc {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* Closing CTA */
+    .closing-cta {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: var(--white);
+      text-align: center;
+      padding: 72px 24px;
+    }
+
+    .closing-cta h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      font-weight: 900;
+    }
+
+    .closing-cta p {
+      color: #dbeafe;
+      max-width: 560px;
+      margin: 12px auto 28px;
+    }
+
+    .closing-cta .cta-btn {
+      margin: 0 auto;
+    }
+
+    /* Subtle corner trigger for you */
+    .creator-corner-trigger {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 150;
+      background-color: rgba(4, 36, 66, 0.72);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.creator-mode .creator-corner-trigger {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden from clients; only visible when Creator Mode is active -->
+  <div class="creator-bar" id="creator-bar">
+    <div class="creator-status">
+      <strong>Creator Mode Active</strong> — Pick a gallery to add video cards to. Hidden from clients.
+    </div>
+    <div class="creator-actions">
+      <label class="btn btn-ghost">
+        Upload Hero Photo
+        <input type="file" id="hero-photo-input" accept="image/*" hidden />
+      </label>
+      <select id="target-gallery-select" class="creator-select" aria-label="Target gallery for new video card"></select>
+      <button class="btn btn-blue" id="add-video-card-btn" type="button">+ Add Video Card</button>
+      <button class="btn btn-ghost" id="add-gallery-btn" type="button">+ Add Gallery</button>
+      <button class="btn btn-white" id="export-client-btn" type="button">Download Clean Client HTML</button>
+      <button class="btn btn-ghost" id="exit-creator-btn" type="button">Exit Creator Mode</button>
+    </div>
+  </div>
+
+  <!-- Shared hidden file picker for replacing any tool's logo -->
+  <input type="file" id="per-tool-logo-picker" accept="image/*" hidden />
+
+  <!-- Split Hero -->
+  <header class="hero">
+    <div class="hero-left">
+      <a class="cta-btn" id="hero-cta" href="#work-together" data-editable="true">WORK WITH ME</a>
+      <div>
+        <h1 class="hero-name" id="hero-name" data-editable="true">JOHN<br>D'ANGELO</h1>
+        <p class="hero-role" id="hero-role" data-editable="true">AI VIDEO EDITOR | CREATIVE &amp; DIGITAL OPERATIONS</p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <img id="hero-img" src="https://placehold.co/600x750/073763/ffffff?text=Your+Photo" alt="John D'Angelo" />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- About & Value Pitch -->
+    <section class="section-block about-grid">
+      <div class="about-copy">
+        <h2 class="section-title">About me.</h2>
+        <p data-editable="true">
+          Hi, I'm John—bringing 4 years of experience with Red Cloud Interactive as an AI Video Editor and Video Editor on call per events and promotions, alongside hands-on virtual assistance, client outreach, customer support, and social media workflows.
+        </p>
+        <p data-editable="true">
+          I pair creative video editing and AI tools with organized operations so campaigns, promos, and client communications run smoothly from concept to delivery.
+        </p>
+      </div>
+      <div class="pitch-card">
+        <h3 data-editable="true">How I help brands &amp; events stand out</h3>
+        <p data-editable="true">
+          From event recaps and promotional edits to AI-assisted video concepts, hook variations, and structured workflows, I deliver adaptable, high-attention content on schedule.
+        </p>
+      </div>
+    </section>
+
+    <!-- How Can I Help You? -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">How can I help you?</h2>
+      </div>
+      <div class="services-grid" id="services-grid"></div>
+    </section>
+
+    <!-- Showreel & Video Galleries -->
+    <section class="section-block" id="galleries-section"></section>
+
+    <!-- Tools Stack with Option to Add Tools & Replace Any Tool Logo -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Tools Stack</h2>
+        <div class="creator-inline-add" id="add-tool-form">
+          <select id="new-tool-group" aria-label="Tool category">
+            <option value="aiWorkflowTools">AI &amp; Workflow Tools</option>
+            <option value="creativeTools">Editing &amp; Creative Tools</option>
+          </select>
+          <input type="text" id="new-tool-name" placeholder="Tool name (e.g., Runway)" />
+          <label class="btn btn-ghost" style="color:var(--navy);border-color:var(--navy);">
+            Logo Image
+            <input type="file" id="new-tool-logo-file" accept="image/*" hidden />
+          </label>
+          <button class="btn btn-blue" id="add-tool-btn" type="button">+ Add Tool</button>
+        </div>
+      </div>
+      <div class="tools-grid">
+        <div class="tool-box">
+          <h3>Editing &amp; Creative Tools</h3>
+          <div class="chip-list" id="creative-tools"></div>
+        </div>
+        <div class="tool-box">
+          <h3>AI &amp; Workflow Tools</h3>
+          <div class="chip-list" id="ai-workflow-tools"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience Highlights -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Experience Highlights</h2>
+      </div>
+      <div class="exp-grid" id="experience-grid"></div>
+    </section>
+  </main>
+
+  <!-- Closing CTA -->
+  <footer class="closing-cta" id="work-together">
+    <h2 data-editable="true">Ready to create something great?</h2>
+    <p data-editable="true">
+      Need an AI video editor for events and promotions, or organized digital support? Reach out and let's get started.
+    </p>
+    <a class="cta-btn" id="closing-cta-btn" href="mailto:dwight0320@gmail.com" data-editable="true">CONTACT ME NOW!</a>
+  </footer>
+
+  <!-- Quiet trigger for you (hidden once inside Creator Mode) -->
+  <button class="creator-corner-trigger" id="open-creator-btn" type="button">Creator Edit</button>
+
+  <script>
+    let pendingNewToolLogo = "";
+    let activeLogoTarget = null;
+
+    const PORTFOLIO_CONFIG = {
+      services: [
+        {
+          title: "Event & Promo Video Editing",
+          desc: "On-call event coverage, promotional edits, hook variations, and clean cuts built to capture attention."
+        },
+        {
+          title: "AI Video & Creative Production",
+          desc: "Blending AI video and voice/creative tools with sharp editing for faster, standout campaign deliverables."
+        },
+        {
+          title: "Outreach, CS & Workflow Support",
+          desc: "Client follow-ups, CRM tracking, customer support, and social media coordination across platforms."
+        }
+      ],
+      galleries: [
+        {
+          title: "Showreel",
+          accent: "EVENTS, PROMOS & HOOKS",
+          subtitle: "Event edits, promotional clips, and hook variations.",
+          items: [
+            { title: "Sample Clip 01", note: "Upload video or add link in Creator Mode", src: "", isEmbed: false },
+            { title: "Sample Clip 02", note: "Upload video or add link in Creator Mode", src: "", isEmbed: false },
+            { title: "Sample Clip 03", note: "Upload video or add link in Creator Mode", src: "", isEmbed: false }
+          ]
+        },
+        {
+          title: "Featured Videos",
+          accent: "",
+          subtitle: "AI video pieces, promotional campaigns, and featured work.",
+          items: [
+            { title: "Featured Video 01", note: "Add your video file or embed URL", src: "", isEmbed: false },
+            { title: "Featured Video 02", note: "Add your video file or embed URL", src: "", isEmbed: false }
+          ]
+        }
+      ],
+      creativeTools: [
+        { name: "CapCut", badge: "CC", logo: "" },
+        { name: "Canva", badge: "CN", logo: "" },
+        { name: "Canva Flow AI", badge: "CF", logo: "" },
+        { name: "Meta Business Suite", badge: "MB", logo: "" },
+        { name: "Google Workspace", badge: "GW", logo: "" },
+        { name: "Google Analytics", badge: "GA", logo: "" },
+        { name: "Hootsuite", badge: "HS", logo: "" },
+        { name: "Buffer", badge: "BF", logo: "" },
+        { name: "Shopify", badge: "SH", logo: "" },
+        { name: "Shopee", badge: "SP", logo: "" },
+        { name: "Shein", badge: "SN", logo: "" },
+        { name: "TikTok", badge: "TT", logo: "" },
+        { name: "Facebook", badge: "FB", logo: "" },
+        { name: "Amazon", badge: "AZ", logo: "" }
+      ],
+      aiWorkflowTools: [
+        { name: "Claude", badge: "CL", logo: "" },
+        { name: "Higgsfield", badge: "HF", logo: "" },
+        { name: "ElevenLabs", badge: "11", logo: "" },
+        { name: "Gemini", badge: "GM", logo: "" },
+        { name: "ChatGPT", badge: "GP", logo: "" },
+        { name: "Grammarly", badge: "GR", logo: "" },
+        { name: "Notion", badge: "NT", logo: "" },
+        { name: "ClickUp", badge: "CU", logo: "" },
+        { name: "HubSpot", badge: "HS", logo: "" },
+        { name: "monday.com", badge: "MD", logo: "" },
+        { name: "GoHighLevel", badge: "GH", logo: "" },
+        { name: "Salesforce", badge: "SF", logo: "" },
+        { name: "Zendesk", badge: "ZD", logo: "" },
+        { name: "Freshdesk", badge: "FD", logo: "" },
+        { name: "Slack", badge: "SL", logo: "" },
+        { name: "Microsoft Teams", badge: "MT", logo: "" },
+        { name: "Zoom", badge: "ZM", logo: "" },
+        { name: "Google Meet", badge: "GM", logo: "" },
+        { name: "RingCentral", badge: "RC", logo: "" },
+        { name: "Viber", badge: "VB", logo: "" },
+        { name: "WhatsApp", badge: "WA", logo: "" },
+        { name: "Intermedia Unite", badge: "IU", logo: "" },
+        { name: "Trello", badge: "TR", logo: "" },
+        { name: "Asana", badge: "AS", logo: "" }
+      ],
+      experiences: [
+        {
+          role: "AI Video Editor & Video Editor (On-Call per Events & Promotions)",
+          meta: "Red Cloud Interactive | 4 Years Experience",
+          desc: "Edited event coverage, promotional videos, and AI-assisted video content on call for events and marketing promotions."
+        },
+        {
+          role: "Client Outreach Specialist & Recruitment VA",
+          meta: "CHN Advisors (2024–2025) & NEXA Mortgage LLC (2023–2024)",
+          desc: "Managed client outreach, consultation scheduling, follow-ups, and structured record-keeping."
+        },
+        {
+          role: "Business Development Representative & Online English Consultant",
+          meta: "GetCre8ive.Corp (2022–2023) & 51Talk (2022)",
+          desc: "Handled presale outreach and CRM lead tracking (HubSpot & Salesforce) alongside interactive online sessions."
+        },
+        {
+          role: "Customer Service, Purchasing & Operations Roles",
+          meta: "Sutherland (2022), Global Mart (2021) & J & F Food Corp (2019–2020)",
+          desc: "Supported non-voice customer care, procurement and inventory tracking, shift supervision, and team coordination."
+        }
+      ]
+    };
+
+    function makeBadgeText(name) {
+      const words = String(name || "TL").trim().split(/\s+/);
+      if (words.length >= 2) {
+        return (words[0][0] + words[1][0]).toUpperCase();
+      }
+      return words[0].slice(0, 2).toUpperCase();
+    }
+
+    function syncGalleryDropdown(preferredIndex) {
+      const select = document.getElementById("target-gallery-select");
+      const currentVal = preferredIndex !== undefined ? String(preferredIndex) : select.value;
+      select.innerHTML = "";
+      PORTFOLIO_CONFIG.galleries.forEach((gal, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `To: ${gal.title}`;
+        select.appendChild(opt);
+      });
+      if (currentVal !== "" && Number(currentVal) < PORTFOLIO_CONFIG.galleries.length) {
+        select.value = currentVal;
+      } else if (PORTFOLIO_CONFIG.galleries.length > 0) {
+        select.value = "0";
+      }
+    }
+
+    function renderServices() {
+      const el = document.getElementById("services-grid");
+      el.innerHTML = "";
+      PORTFOLIO_CONFIG.services.forEach((s) => {
+        const card = document.createElement("article");
+        card.className = "service-card";
+        card.innerHTML = `
+          <h3 data-editable="true">${s.title}</h3>
+          <p data-editable="true">${s.desc}</p>
+        `;
+        el.appendChild(card);
+      });
+    }
+
+    function renderGalleries() {
+      const root = document.getElementById("galleries-section");
+      root.innerHTML = "";
+
+      PORTFOLIO_CONFIG.galleries.forEach((gal, gIdx) => {
+        const block = document.createElement("div");
+        block.className = "section-block";
+
+        const accentHtml = gal.accent ? ` <span class="accent-tag">${gal.accent}</span>` : "";
+        block.innerHTML = `
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" data-editable="true">${gal.title}${accentHtml}</h2>
+              ${gal.subtitle ? `<p class="section-sub" data-editable="true">${gal.subtitle}</p>` : ""}
+            </div>
+          </div>
+          <div class="media-grid"></div>
+        `;
+
+        const addHereBtn = document.createElement("button");
+        addHereBtn.type = "button";
+        addHereBtn.className = "btn btn-blue card-upload-panel";
+        addHereBtn.style.marginTop = "0";
+        addHereBtn.style.paddingTop = "8px";
+        addHereBtn.style.borderTop = "none";
+        addHereBtn.textContent = `+ Add to ${gal.title}`;
+        addHereBtn.addEventListener("click", () => {
+          PORTFOLIO_CONFIG.galleries[gIdx].items.push({
+            title: `New ${gal.title} Clip ${PORTFOLIO_CONFIG.galleries[gIdx].items.length + 1}`,
+            note: "Upload video or add link",
+            src: "",
+            isEmbed: false
+          });
+          syncGalleryDropdown(gIdx);
+          renderGalleries();
+          setCreatorMode(true);
+        });
+        block.querySelector(".section-head").appendChild(addHereBtn);
+
+        const grid = block.querySelector(".media-grid");
+
+        gal.items.forEach((item, iIdx) => {
+          const card = document.createElement("article");
+          card.className = "media-card";
+
+          const frame = document.createElement("div");
+          frame.className = "media-frame";
+          if (item.src && item.isEmbed) {
+            frame.innerHTML = `<iframe src="${item.src}" allowfullscreen loading="lazy"></iframe>`;
+          } else if (item.src) {
+            frame.innerHTML = `<video src="${item.src}" controls preload="metadata"></video>`;
+          } else {
+            frame.textContent = "Video preview slot";
+          }
+
+          const body = document.createElement("div");
+          body.className = "media-body";
+          body.innerHTML = `
+            <div class="media-title" data-editable="true">${item.title}</div>
+            <div class="media-note" data-editable="true">${item.note}</div>
+          `;
+
+          const panel = document.createElement("div");
+          panel.className = "card-upload-panel";
+
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "video/*";
+          fileInput.style.fontSize = "0.75rem";
+          fileInput.addEventListener("change", (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].src = URL.createObjectURL(file);
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].isEmbed = false;
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].note = `Local preview: ${file.name} (place in ./videos/${file.name} when hosting online)`;
+            renderGalleries();
+            setCreatorMode(true);
+          });
+
+          const linkBtn = document.createElement("button");
+          linkBtn.type = "button";
+          linkBtn.className = "btn btn-ghost";
+          linkBtn.style.color = "var(--navy)";
+          linkBtn.style.borderColor = "var(--navy)";
+          linkBtn.textContent = "Set Video/Embed URL";
+          linkBtn.addEventListener("click", () => {
+            const url = prompt("Enter video (.mp4) path or embed URL:", item.src || "");
+            if (url === null) return;
+            const clean = url.trim();
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].src = clean;
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].isEmbed = /youtube\.com\/embed|vimeo\.com\/video|canva\.com/i.test(clean);
+            renderGalleries();
+            setCreatorMode(true);
+          });
+
+          panel.append(fileInput, linkBtn);
+          card.append(frame, body, panel);
+          grid.appendChild(card);
+        });
+
+        root.appendChild(block);
+      });
+
+      syncGalleryDropdown();
+    }
+
+    function renderToolList(id, groupKey, list) {
+      const el = document.getElementById(id);
+      el.innerHTML = "";
+      list.forEach((tool, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "tool-chip";
+
+        const badge = document.createElement("span");
+        badge.className = "tool-logo";
+        if (tool.logo) {
+          badge.innerHTML = `<img src="${tool.logo}" alt="${tool.name} logo" />`;
+        } else {
+          badge.textContent = tool.badge || makeBadgeText(tool.name);
+        }
+
+        const label = document.createElement("span");
+        label.dataset.editable = "true";
+        label.textContent = tool.name;
+
+        const replaceBtn = document.createElement("button");
+        replaceBtn.type = "button";
+        replaceBtn.className = "replace-logo-btn";
+        replaceBtn.textContent = "Logo";
+        replaceBtn.title = `Replace logo for ${tool.name}`;
+        replaceBtn.addEventListener("click", () => {
+          const choice = prompt(
+            `Replace logo for "${tool.name}":\n- Type "file" to upload an image from your computer\n- Or paste a logo image URL\n- Or type "clear" to use initials`,
+            tool.logo || "file"
+          );
+          if (choice === null) return;
+          const trimmed = choice.trim();
+          if (trimmed.toLowerCase() === "file") {
+            activeLogoTarget = { groupKey, idx };
+            document.getElementById("per-tool-logo-picker").click();
+          } else if (trimmed.toLowerCase() === "clear") {
+            PORTFOLIO_CONFIG[groupKey][idx].logo = "";
+            renderAllTools();
+            setCreatorMode(true);
+          } else if (trimmed) {
+            PORTFOLIO_CONFIG[groupKey][idx].logo = trimmed;
+            renderAllTools();
+            setCreatorMode(true);
+          }
+        });
+
+        chip.append(badge, label, replaceBtn);
+        el.appendChild(chip);
+      });
+    }
+
+    function renderAllTools() {
+      renderToolList("creative-tools", "creativeTools", PORTFOLIO_CONFIG.creativeTools);
+      renderToolList("ai-workflow-tools", "aiWorkflowTools", PORTFOLIO_CONFIG.aiWorkflowTools);
+    }
+
+    document.getElementById("per-tool-logo-picker").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !activeLogoTarget) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const { groupKey, idx } = activeLogoTarget;
+        PORTFOLIO_CONFIG[groupKey][idx].logo = reader.result;
+        activeLogoTarget = null;
+        e.target.value = "";
+        renderAllTools();
+        setCreatorMode(true);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderExperience() {
+      const el = document.getElementById("experience-grid");
+      el.innerHTML = "";
+      PORTFOLIO_CONFIG.experiences.forEach((exp) => {
+        const card = document.createElement("article");
+        card.className = "exp-card";
+        card.innerHTML = `
+          <div class="exp-title" data-editable="true">${exp.role}</div>
+          <div class="exp-sub" data-editable="true">${exp.meta}</div>
+          <p class="exp-desc" data-editable="true">${exp.desc}</p>
+        `;
+        el.appendChild(card);
+      });
+    }
+
+    function setCreatorMode(active) {
+      document.body.classList.toggle("creator-mode", active);
+      document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+        el.contentEditable = active ? "true" : "false";
+      });
+    }
+
+    document.getElementById("open-creator-btn").addEventListener("click", () => setCreatorMode(true));
+    document.getElementById("exit-creator-btn").addEventListener("click", () => setCreatorMode(false));
+
+    document.getElementById("hero-photo-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("hero-img").src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("new-tool-logo-file").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingNewToolLogo = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("add-tool-btn").addEventListener("click", () => {
+      const groupKey = document.getElementById("new-tool-group").value;
+      const nameInput = document.getElementById("new-tool-name");
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      PORTFOLIO_CONFIG[groupKey].push({
+        name,
+        badge: makeBadgeText(name),
+        logo: pendingNewToolLogo
+      });
+
+      pendingNewToolLogo = "";
+      document.getElementById("new-tool-logo-file").value = "";
+      nameInput.value = "";
+
+      renderAllTools();
+      setCreatorMode(true);
+    });
+
+    document.getElementById("add-video-card-btn").addEventListener("click", () => {
+      const selectedIdx = Number(document.getElementById("target-gallery-select").value || 0);
+      const targetGallery = PORTFOLIO_CONFIG.galleries[selectedIdx] || PORTFOLIO_CONFIG.galleries[0];
+      targetGallery.items.push({
+        title: `New Clip ${targetGallery.items.length + 1}`,
+        note: "Upload video or add link",
+        src: "",
+        isEmbed: false
+      });
+      renderGalleries();
+      syncGalleryDropdown(selectedIdx);
+      setCreatorMode(true);
+    });
+
+    document.getElementById("add-gallery-btn").addEventListener("click", () => {
+      const name = prompt("Enter new gallery title (e.g., Event Recaps or AI Reels):");
+      if (!name || !name.trim()) return;
+      PORTFOLIO_CONFIG.galleries.push({
+        title: name.trim(),
+        accent: "",
+        subtitle: "Click to edit gallery description.",
+        items: [
+          { title: "Sample Clip 01", note: "Upload video or add link", src: "", isEmbed: false }
+        ]
+      });
+      const newIdx = PORTFOLIO_CONFIG.galleries.length - 1;
+      renderGalleries();
+      syncGalleryDropdown(newIdx);
+      setCreatorMode(true);
+    });
+
+    document.getElementById("export-client-btn").addEventListener("click", () => {
+      setCreatorMode(false);
+      const docClone = document.documentElement.cloneNode(true);
+      docClone.querySelectorAll(".creator-bar, .creator-corner-trigger, .card-upload-panel, .creator-inline-add, .replace-logo-btn, #per-tool-logo-picker").forEach((n) => n.remove());
+      docClone.querySelectorAll("[contenteditable]").forEach((n) => n.removeAttribute("contenteditable"));
+      docClone.querySelectorAll("[data-editable]").forEach((n) => n.removeAttribute("data-editable"));
+
+      const htmlString = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "portfolio-client.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderServices();
+    renderGalleries();
+    renderAllTools();
+    renderExperience();
+
+    const startInEdit = new URLSearchParams(window.location.search).get("edit") === "1";
+    setCreatorMode(startInEdit);
+  </script>
+</body>
+</html>
