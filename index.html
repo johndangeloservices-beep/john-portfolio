@@ -535,8 +535,8 @@
 
   <!-- Hidden from clients; only visible when Creator Mode is active -->
   <div class="creator-bar" id="creator-bar">
-    <div class="creator-status">
-      <strong>Creator Mode Active</strong> — Pick a gallery to add video cards to. Hidden from clients.
+    <div class="creator-status" id="save-status-msg">
+      <strong>Creator Mode Active</strong> — Auto-saves edits &amp; small images in this browser. Export HTML to update GitHub.
     </div>
     <div class="creator-actions">
       <label class="btn btn-ghost">
@@ -557,10 +557,10 @@
   <!-- Split Hero -->
   <header class="hero">
     <div class="hero-left">
-      <a class="cta-btn" id="hero-cta" href="#work-together" data-editable="true">WORK WITH ME</a>
+      <a class="cta-btn" id="hero-cta" href="#work-together" data-editable="true" data-field="heroCta">WORK WITH ME</a>
       <div>
-        <h1 class="hero-name" id="hero-name" data-editable="true">JOHN<br>D'ANGELO</h1>
-        <p class="hero-role" id="hero-role" data-editable="true">AI VIDEO EDITOR | CREATIVE &amp; DIGITAL OPERATIONS</p>
+        <h1 class="hero-name" id="hero-name" data-editable="true" data-field="heroName">JOHN<br>D'ANGELO</h1>
+        <p class="hero-role" id="hero-role" data-editable="true" data-field="heroRole">AI VIDEO EDITOR | CREATIVE &amp; DIGITAL OPERATIONS</p>
       </div>
     </div>
     <div class="hero-right">
@@ -573,16 +573,16 @@
     <section class="section-block about-grid">
       <div class="about-copy">
         <h2 class="section-title">About me.</h2>
-        <p data-editable="true">
+        <p data-editable="true" data-field="about1">
           Hi, I'm John—bringing 4 years of experience with Red Cloud Interactive as an AI Video Editor and Video Editor on call per events and promotions, alongside hands-on virtual assistance, client outreach, customer support, and social media workflows.
         </p>
-        <p data-editable="true">
+        <p data-editable="true" data-field="about2">
           I pair creative video editing and AI tools with organized operations so campaigns, promos, and client communications run smoothly from concept to delivery.
         </p>
       </div>
       <div class="pitch-card">
-        <h3 data-editable="true">How I help brands &amp; events stand out</h3>
-        <p data-editable="true">
+        <h3 data-editable="true" data-field="pitchTitle">How I help brands &amp; events stand out</h3>
+        <p data-editable="true" data-field="pitchBody">
           From event recaps and promotional edits to AI-assisted video concepts, hook variations, and structured workflows, I deliver adaptable, high-attention content on schedule.
         </p>
       </div>
@@ -639,21 +639,24 @@
 
   <!-- Closing CTA -->
   <footer class="closing-cta" id="work-together">
-    <h2 data-editable="true">Ready to create something great?</h2>
-    <p data-editable="true">
+    <h2 data-editable="true" data-field="closingTitle">Ready to create something great?</h2>
+    <p data-editable="true" data-field="closingBody">
       Need an AI video editor for events and promotions, or organized digital support? Reach out and let's get started.
     </p>
-    <a class="cta-btn" id="closing-cta-btn" href="mailto:dwight0320@gmail.com" data-editable="true">CONTACT ME NOW!</a>
+    <a class="cta-btn" id="closing-cta-btn" href="mailto:dwight0320@gmail.com" data-editable="true" data-field="closingCta">CONTACT ME NOW!</a>
   </footer>
 
   <!-- Quiet trigger for you (hidden once inside Creator Mode) -->
   <button class="creator-corner-trigger" id="open-creator-btn" type="button">Creator Edit</button>
 
   <script>
+    const STORAGE_KEY = "jd_portfolio_autosave_v1";
     let pendingNewToolLogo = "";
     let activeLogoTarget = null;
 
-    const PORTFOLIO_CONFIG = {
+    const DEFAULT_CONFIG = {
+      heroImg: "https://placehold.co/600x750/073763/ffffff?text=Your+Photo",
+      fields: {},
       services: [
         {
           title: "Event & Promo Video Editing",
@@ -674,9 +677,9 @@
           accent: "EVENTS, PROMOS & HOOKS",
           subtitle: "Event edits, promotional clips, and hook variations.",
           items: [
-            { title: "Sample Clip 01", note: "Upload video or add link in Creator Mode", src: "", isEmbed: false },
-            { title: "Sample Clip 02", note: "Upload video or add link in Creator Mode", src: "", isEmbed: false },
-            { title: "Sample Clip 03", note: "Upload video or add link in Creator Mode", src: "", isEmbed: false }
+            { title: "Sample Clip 01", note: "Paste a video/embed URL so it stays after refresh", src: "", isEmbed: false },
+            { title: "Sample Clip 02", note: "Paste a video/embed URL so it stays after refresh", src: "", isEmbed: false },
+            { title: "Sample Clip 03", note: "Paste a video/embed URL so it stays after refresh", src: "", isEmbed: false }
           ]
         },
         {
@@ -684,8 +687,8 @@
           accent: "",
           subtitle: "AI video pieces, promotional campaigns, and featured work.",
           items: [
-            { title: "Featured Video 01", note: "Add your video file or embed URL", src: "", isEmbed: false },
-            { title: "Featured Video 02", note: "Add your video file or embed URL", src: "", isEmbed: false }
+            { title: "Featured Video 01", note: "Add your video or embed URL", src: "", isEmbed: false },
+            { title: "Featured Video 02", note: "Add your video or embed URL", src: "", isEmbed: false }
           ]
         }
       ],
@@ -755,6 +758,57 @@
       ]
     };
 
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_CONFIG), ...parsed };
+      } catch {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    const PORTFOLIO_CONFIG = loadConfig();
+
+    function autoSave(noteText) {
+      try {
+        // Strip temporary blob: URLs so they don't break on reload
+        const safeConfig = structuredClone(PORTFOLIO_CONFIG);
+        safeConfig.galleries.forEach((gal) => {
+          gal.items.forEach((item) => {
+            if (typeof item.src === "string" && item.src.startsWith("blob:")) {
+              item.src = "";
+            }
+          });
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(safeConfig));
+        const statusEl = document.getElementById("save-status-msg");
+        if (statusEl) {
+          statusEl.innerHTML = noteText || "<strong>Auto-saved</strong> in this browser — Export Clean Client HTML when ready to upload to GitHub.";
+        }
+      } catch {
+        const statusEl = document.getElementById("save-status-msg");
+        if (statusEl) {
+          statusEl.innerHTML = "<strong>Storage full:</strong> Large image couldn't auto-save; use smaller images or URLs.";
+        }
+      }
+    }
+
+    function applySavedFields() {
+      document.getElementById("hero-img").src = PORTFOLIO_CONFIG.heroImg || DEFAULT_CONFIG.heroImg;
+      document.querySelectorAll("[data-field]").forEach((el) => {
+        const key = el.getAttribute("data-field");
+        if (PORTFOLIO_CONFIG.fields && key in PORTFOLIO_CONFIG.fields) {
+          el.innerHTML = PORTFOLIO_CONFIG.fields[key];
+        }
+        el.addEventListener("input", () => {
+          PORTFOLIO_CONFIG.fields[key] = el.innerHTML;
+          autoSave();
+        });
+      });
+    }
+
     function makeBadgeText(name) {
       const words = String(name || "TL").trim().split(/\s+/);
       if (words.length >= 2) {
@@ -783,13 +837,21 @@
     function renderServices() {
       const el = document.getElementById("services-grid");
       el.innerHTML = "";
-      PORTFOLIO_CONFIG.services.forEach((s) => {
+      PORTFOLIO_CONFIG.services.forEach((s, idx) => {
         const card = document.createElement("article");
         card.className = "service-card";
         card.innerHTML = `
           <h3 data-editable="true">${s.title}</h3>
           <p data-editable="true">${s.desc}</p>
         `;
+        card.querySelector("h3").addEventListener("input", (e) => {
+          PORTFOLIO_CONFIG.services[idx].title = e.target.textContent;
+          autoSave();
+        });
+        card.querySelector("p").addEventListener("input", (e) => {
+          PORTFOLIO_CONFIG.services[idx].desc = e.target.textContent;
+          autoSave();
+        });
         el.appendChild(card);
       });
     }
@@ -823,10 +885,11 @@
         addHereBtn.addEventListener("click", () => {
           PORTFOLIO_CONFIG.galleries[gIdx].items.push({
             title: `New ${gal.title} Clip ${PORTFOLIO_CONFIG.galleries[gIdx].items.length + 1}`,
-            note: "Upload video or add link",
+            note: "Add a video/embed URL to persist after refresh",
             src: "",
             isEmbed: false
           });
+          autoSave();
           syncGalleryDropdown(gIdx);
           renderGalleries();
           setCreatorMode(true);
@@ -855,6 +918,14 @@
             <div class="media-title" data-editable="true">${item.title}</div>
             <div class="media-note" data-editable="true">${item.note}</div>
           `;
+          body.querySelector(".media-title").addEventListener("input", (e) => {
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].title = e.target.textContent;
+            autoSave();
+          });
+          body.querySelector(".media-note").addEventListener("input", (e) => {
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].note = e.target.textContent;
+            autoSave();
+          });
 
           const panel = document.createElement("div");
           panel.className = "card-upload-panel";
@@ -868,7 +939,8 @@
             if (!file) return;
             PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].src = URL.createObjectURL(file);
             PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].isEmbed = false;
-            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].note = `Local preview: ${file.name} (place in ./videos/${file.name} when hosting online)`;
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].note = `Session preview only (${file.name}) — set a URL or host file to keep after refresh`;
+            autoSave("<strong>Session video preview loaded</strong> — Browser video files clear on refresh; paste a video/embed URL to persist.");
             renderGalleries();
             setCreatorMode(true);
           });
@@ -885,6 +957,7 @@
             const clean = url.trim();
             PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].src = clean;
             PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].isEmbed = /youtube\.com\/embed|vimeo\.com\/video|canva\.com/i.test(clean);
+            autoSave();
             renderGalleries();
             setCreatorMode(true);
           });
@@ -918,6 +991,10 @@
         const label = document.createElement("span");
         label.dataset.editable = "true";
         label.textContent = tool.name;
+        label.addEventListener("input", (e) => {
+          PORTFOLIO_CONFIG[groupKey][idx].name = e.target.textContent;
+          autoSave();
+        });
 
         const replaceBtn = document.createElement("button");
         replaceBtn.type = "button";
@@ -936,10 +1013,12 @@
             document.getElementById("per-tool-logo-picker").click();
           } else if (trimmed.toLowerCase() === "clear") {
             PORTFOLIO_CONFIG[groupKey][idx].logo = "";
+            autoSave();
             renderAllTools();
             setCreatorMode(true);
           } else if (trimmed) {
             PORTFOLIO_CONFIG[groupKey][idx].logo = trimmed;
+            autoSave();
             renderAllTools();
             setCreatorMode(true);
           }
@@ -964,6 +1043,7 @@
         PORTFOLIO_CONFIG[groupKey][idx].logo = reader.result;
         activeLogoTarget = null;
         e.target.value = "";
+        autoSave();
         renderAllTools();
         setCreatorMode(true);
       };
@@ -973,7 +1053,7 @@
     function renderExperience() {
       const el = document.getElementById("experience-grid");
       el.innerHTML = "";
-      PORTFOLIO_CONFIG.experiences.forEach((exp) => {
+      PORTFOLIO_CONFIG.experiences.forEach((exp, idx) => {
         const card = document.createElement("article");
         card.className = "exp-card";
         card.innerHTML = `
@@ -981,6 +1061,18 @@
           <div class="exp-sub" data-editable="true">${exp.meta}</div>
           <p class="exp-desc" data-editable="true">${exp.desc}</p>
         `;
+        card.querySelector(".exp-title").addEventListener("input", (e) => {
+          PORTFOLIO_CONFIG.experiences[idx].role = e.target.textContent;
+          autoSave();
+        });
+        card.querySelector(".exp-sub").addEventListener("input", (e) => {
+          PORTFOLIO_CONFIG.experiences[idx].meta = e.target.textContent;
+          autoSave();
+        });
+        card.querySelector(".exp-desc").addEventListener("input", (e) => {
+          PORTFOLIO_CONFIG.experiences[idx].desc = e.target.textContent;
+          autoSave();
+        });
         el.appendChild(card);
       });
     }
@@ -1000,7 +1092,9 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
+        PORTFOLIO_CONFIG.heroImg = reader.result;
         document.getElementById("hero-img").src = reader.result;
+        autoSave();
       };
       reader.readAsDataURL(file);
     });
@@ -1031,6 +1125,7 @@
       document.getElementById("new-tool-logo-file").value = "";
       nameInput.value = "";
 
+      autoSave();
       renderAllTools();
       setCreatorMode(true);
     });
@@ -1040,10 +1135,11 @@
       const targetGallery = PORTFOLIO_CONFIG.galleries[selectedIdx] || PORTFOLIO_CONFIG.galleries[0];
       targetGallery.items.push({
         title: `New Clip ${targetGallery.items.length + 1}`,
-        note: "Upload video or add link",
+        note: "Add a video/embed URL to persist after refresh",
         src: "",
         isEmbed: false
       });
+      autoSave();
       renderGalleries();
       syncGalleryDropdown(selectedIdx);
       setCreatorMode(true);
@@ -1057,10 +1153,11 @@
         accent: "",
         subtitle: "Click to edit gallery description.",
         items: [
-          { title: "Sample Clip 01", note: "Upload video or add link", src: "", isEmbed: false }
+          { title: "Sample Clip 01", note: "Add a video/embed URL to persist after refresh", src: "", isEmbed: false }
         ]
       });
       const newIdx = PORTFOLIO_CONFIG.galleries.length - 1;
+      autoSave();
       renderGalleries();
       syncGalleryDropdown(newIdx);
       setCreatorMode(true);
@@ -1078,11 +1175,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "portfolio-client.html";
+      a.download = "index.html";
       a.click();
       URL.revokeObjectURL(url);
     });
 
+    applySavedFields();
     renderServices();
     renderGalleries();
     renderAllTools();
