@@ -536,7 +536,7 @@
   <!-- Hidden from clients; only visible when Creator Mode is active -->
   <div class="creator-bar" id="creator-bar">
     <div class="creator-status" id="save-status-msg">
-      <strong>Creator Mode Active</strong> — Auto-saves edits &amp; small images in this browser. Export HTML to update GitHub.
+      <strong>Creator Mode Active</strong> — Use Google Drive <code>/preview</code> links for Drive videos. Export HTML to update GitHub.
     </div>
     <div class="creator-actions">
       <label class="btn btn-ghost">
@@ -677,9 +677,9 @@
           accent: "EVENTS, PROMOS & HOOKS",
           subtitle: "Event edits, promotional clips, and hook variations.",
           items: [
-            { title: "Sample Clip 01", note: "Paste a video/embed URL so it stays after refresh", src: "", isEmbed: false },
-            { title: "Sample Clip 02", note: "Paste a video/embed URL so it stays after refresh", src: "", isEmbed: false },
-            { title: "Sample Clip 03", note: "Paste a video/embed URL so it stays after refresh", src: "", isEmbed: false }
+            { title: "Sample Clip 01", note: "Use Google Drive /preview link or video URL", src: "", isEmbed: false },
+            { title: "Sample Clip 02", note: "Use Google Drive /preview link or video URL", src: "", isEmbed: false },
+            { title: "Sample Clip 03", note: "Use Google Drive /preview link or video URL", src: "", isEmbed: false }
           ]
         },
         {
@@ -687,8 +687,8 @@
           accent: "",
           subtitle: "AI video pieces, promotional campaigns, and featured work.",
           items: [
-            { title: "Featured Video 01", note: "Add your video or embed URL", src: "", isEmbed: false },
-            { title: "Featured Video 02", note: "Add your video or embed URL", src: "", isEmbed: false }
+            { title: "Featured Video 01", note: "Add your Google Drive /preview or video URL", src: "", isEmbed: false },
+            { title: "Featured Video 02", note: "Add your Google Drive /preview or video URL", src: "", isEmbed: false }
           ]
         }
       ],
@@ -758,12 +758,33 @@
       ]
     };
 
+    function normalizeVideoUrl(rawUrl) {
+      const trimmed = String(rawUrl || "").trim();
+      const driveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+      if (driveMatch && driveMatch[1]) {
+        const embedUrl = `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+        return { url: embedUrl, isEmbed: true };
+      }
+      const isEmbed = /youtube\.com\/embed|vimeo\.com\/video|canva\.com|drive\.google\.com\/file\/d\/[^/]+\/preview/i.test(trimmed);
+      return { url: trimmed, isEmbed };
+    }
+
     function loadConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_CONFIG);
         const parsed = JSON.parse(raw);
-        return { ...structuredClone(DEFAULT_CONFIG), ...parsed };
+        const merged = { ...structuredClone(DEFAULT_CONFIG), ...parsed };
+        merged.galleries.forEach((gal) => {
+          gal.items.forEach((item) => {
+            if (item.src) {
+              const norm = normalizeVideoUrl(item.src);
+              item.src = norm.url;
+              item.isEmbed = norm.isEmbed;
+            }
+          });
+        });
+        return merged;
       } catch {
         return structuredClone(DEFAULT_CONFIG);
       }
@@ -773,7 +794,6 @@
 
     function autoSave(noteText) {
       try {
-        // Strip temporary blob: URLs so they don't break on reload
         const safeConfig = structuredClone(PORTFOLIO_CONFIG);
         safeConfig.galleries.forEach((gal) => {
           gal.items.forEach((item) => {
@@ -885,7 +905,7 @@
         addHereBtn.addEventListener("click", () => {
           PORTFOLIO_CONFIG.galleries[gIdx].items.push({
             title: `New ${gal.title} Clip ${PORTFOLIO_CONFIG.galleries[gIdx].items.length + 1}`,
-            note: "Add a video/embed URL to persist after refresh",
+            note: "Add a Google Drive /preview link or video URL",
             src: "",
             isEmbed: false
           });
@@ -905,7 +925,7 @@
           const frame = document.createElement("div");
           frame.className = "media-frame";
           if (item.src && item.isEmbed) {
-            frame.innerHTML = `<iframe src="${item.src}" allowfullscreen loading="lazy"></iframe>`;
+            frame.innerHTML = `<iframe src="${item.src}" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;
           } else if (item.src) {
             frame.innerHTML = `<video src="${item.src}" controls preload="metadata"></video>`;
           } else {
@@ -939,8 +959,8 @@
             if (!file) return;
             PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].src = URL.createObjectURL(file);
             PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].isEmbed = false;
-            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].note = `Session preview only (${file.name}) — set a URL or host file to keep after refresh`;
-            autoSave("<strong>Session video preview loaded</strong> — Browser video files clear on refresh; paste a video/embed URL to persist.");
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].note = `Session preview only (${file.name}) — paste a Drive /preview or video URL to persist`;
+            autoSave("<strong>Session video preview loaded</strong> — Browser video files clear on refresh; paste a Drive /preview or video URL to persist.");
             renderGalleries();
             setCreatorMode(true);
           });
@@ -952,11 +972,11 @@
           linkBtn.style.borderColor = "var(--navy)";
           linkBtn.textContent = "Set Video/Embed URL";
           linkBtn.addEventListener("click", () => {
-            const url = prompt("Enter video (.mp4) path or embed URL:", item.src || "");
+            const url = prompt("Paste a Google Drive link, embed URL, or video (.mp4) URL:", item.src || "");
             if (url === null) return;
-            const clean = url.trim();
-            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].src = clean;
-            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].isEmbed = /youtube\.com\/embed|vimeo\.com\/video|canva\.com/i.test(clean);
+            const norm = normalizeVideoUrl(url);
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].src = norm.url;
+            PORTFOLIO_CONFIG.galleries[gIdx].items[iIdx].isEmbed = norm.isEmbed;
             autoSave();
             renderGalleries();
             setCreatorMode(true);
@@ -1135,7 +1155,7 @@
       const targetGallery = PORTFOLIO_CONFIG.galleries[selectedIdx] || PORTFOLIO_CONFIG.galleries[0];
       targetGallery.items.push({
         title: `New Clip ${targetGallery.items.length + 1}`,
-        note: "Add a video/embed URL to persist after refresh",
+        note: "Add a Google Drive /preview link or video URL",
         src: "",
         isEmbed: false
       });
@@ -1153,7 +1173,7 @@
         accent: "",
         subtitle: "Click to edit gallery description.",
         items: [
-          { title: "Sample Clip 01", note: "Add a video/embed URL to persist after refresh", src: "", isEmbed: false }
+          { title: "Sample Clip 01", note: "Add a Google Drive /preview link or video URL", src: "", isEmbed: false }
         ]
       });
       const newIdx = PORTFOLIO_CONFIG.galleries.length - 1;
